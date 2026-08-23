@@ -41,6 +41,9 @@ func (BodyValidator) Validate(it Item) error {
 }
 
 func ApplyValidated(v Validator, s Store, it Item) error {
-	_ = v.Validate(it)
+	if err := v.Validate(it); err != nil {
+		// 校验失败当场返回：禁止静默把脏指令落库，错误必须上浮到提交层。
+		return fmt.Errorf("validate: %w", err)
+	}
 	return s.Commit(it)
 }
